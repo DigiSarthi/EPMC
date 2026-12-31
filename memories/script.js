@@ -16,14 +16,34 @@
   const VIDEO_CANDIDATES = {
     video1: [
       './VIDEO01.mp4',
-      './memories/VIDEO01.mp4',
+      './VIDEO01.MP4',
+      './VIDEO01.mov',
+      './VIDEO01.MOV',
+      './VIDEO01.webm',
+      './VIDEO01.m4v',
       './video01.mp4',
+      './video01.mov',
+      './video01.webm',
+      './memories/VIDEO01.mp4',
+      './memories/VIDEO01.MP4',
+      './memories/VIDEO01.mov',
+      './memories/VIDEO01.webm',
       './memories/video01.mp4'
     ],
     video2: [
       './VIDEO02.mp4',
-      './memories/VIDEO02.mp4',
+      './VIDEO02.MP4',
+      './VIDEO02.mov',
+      './VIDEO02.MOV',
+      './VIDEO02.webm',
+      './VIDEO02.m4v',
       './video02.mp4',
+      './video02.mov',
+      './video02.webm',
+      './memories/VIDEO02.mp4',
+      './memories/VIDEO02.MP4',
+      './memories/VIDEO02.mov',
+      './memories/VIDEO02.webm',
       './memories/video02.mp4'
     ]
   };
