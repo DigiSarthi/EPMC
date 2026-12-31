@@ -1,12 +1,11 @@
 # Happy New Year 2027, Ruchi! 🥳 (Best-Friend Scrapbook Surprise)
 
-A cozy, nostalgic, scrapbook-inspired New Year 2027 web gift for Ruchi — built with pure HTML, CSS, and JavaScript for GitHub Pages (countdown removed for immediate access).
+Final production version with the **January 1, 2027, 12:00:00 AM IST** automatic midnight lock, cozy best-friend scrapbook aesthetic, and **1080×1980 portrait Polaroid video players**.
 
-## Folder Setup (Works With `memories/` or Root!)
+## Folder Setup (`memories/` or Root)
 
-`script.js` automatically checks both `./VIDEO01.mp4` and `./memories/VIDEO01.mp4` (and lowercase variants), so **either** of these GitHub layouts works out of the box:
+Place `index.html`, `style.css`, `script.js`, `VIDEO01.mp4`, and `VIDEO02.mp4` inside your `memories/` folder (or repo root):
 
-**Option A — Everything inside `memories/` (open `https://<username>.github.io/<repo>/memories/`):**
 ```text
 memories/
 ├── index.html
@@ -17,16 +16,12 @@ memories/
 └── VIDEO02.mp4
 ```
 
-**Option B — Site files at root, videos inside `memories/` (open `https://<username>.github.io/<repo>/`):**
-```text
-/
-├── index.html
-├── style.css
-├── script.js
-├── README.md
-└── memories/
-    ├── VIDEO01.mp4
-    └── VIDEO02.mp4
-```
+## Live Link vs. Private Preview Link
 
-> **GitHub Pages Tip:** Keep `VIDEO01.mp4` and `VIDEO02.mp4` under 100 MB (H.264 video + AAC audio) and pushed normally via Git (not Git LFS) so Chrome, Safari, and mobile browsers stream them smoothly.
+- **Share with Ruchi (Locked until 12:00 AM IST):**
+  `https://<your-username>.github.io/<your-repo>/memories/`
+  - Automatically unlocks at exactly **12:00:00 AM IST (January 1, 2027)** with pastel confetti — no refresh needed.
+  - Stays unlocked after midnight and never re-locks on refresh.
+- **Private Creator Test Link (Anytime):**
+  `https://<your-username>.github.io/<your-repo>/memories/?preview=true`
+  - Temporarily lets you preview the full unlocked flow without saving an unlock flag or changing the date.

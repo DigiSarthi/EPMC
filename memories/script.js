@@ -1,17 +1,21 @@
 /**
- * Happy New Year 2027, Ruchi! — Best-Friend Scrapbook Surprise
+ * Happy New Year 2027, Ruchi! — Final Production Script
  * Pure HTML / CSS / JavaScript — GitHub Pages Compatible
  *
- * Automatically resolves VIDEO01.mp4 & VIDEO02.mp4 whether they sit
- * next to index.html (inside memories/ or root) or inside ./memories/
+ * Target Unlock: January 1, 2027, 00:00:00 IST (Asia/Kolkata, UTC+05:30)
+ * Supports ?preview=true URL parameter for private creator testing.
  */
 
 (function () {
   'use strict';
 
   /* ========================================================================
-     1. VIDEO SOURCE CANDIDATES (AUTO-FALLBACK FOR GITHUB PAGES & MEMORIES/)
+     1. IST MIDNIGHT CONFIGURATION & UNIVERSAL VIDEO CANDIDATES
      ======================================================================== */
+
+  const TARGET_TIMESTAMP_ISO = '2027-01-01T00:00:00+05:30';
+  const TARGET_TIMESTAMP_MS = Date.parse(TARGET_TIMESTAMP_ISO);
+  const UNLOCK_STORAGE_KEY = 'ruchi_bestie_newyear_2027_unlocked';
 
   const VIDEO_CANDIDATES = {
     video1: [
@@ -49,13 +53,51 @@
   };
 
   const state = {
-    currentScreen: 'welcome',
+    isUnlocked: false,
+    currentScreen: null,
+    countdownTimer: null,
     musicEnabled: false,
     musicDuckedForVideo: false
   };
 
   /* ========================================================================
-     2. COZY PASTEL SPARKLES & CELEBRATION CONFETTI CANVAS
+     2. SAFE STORAGE & MIDNIGHT CHECK
+     ======================================================================== */
+
+  function isPreviewMode() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('preview') === 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function readUnlockFlag() {
+    try {
+      return window.localStorage.getItem(UNLOCK_STORAGE_KEY) === 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function persistUnlockFlag() {
+    try {
+      window.localStorage.setItem(UNLOCK_STORAGE_KEY, 'true');
+    } catch (_) {}
+  }
+
+  function hasMidnightArrived() {
+    if (isPreviewMode()) return true;
+    if (Date.now() >= TARGET_TIMESTAMP_MS) {
+      persistUnlockFlag();
+      return true;
+    }
+    return readUnlockFlag();
+  }
+
+  /* ========================================================================
+     3. COZY PASTEL SPARKLES & CELEBRATION CONFETTI CANVAS
      ======================================================================== */
 
   const ParticleField = (function () {
@@ -118,7 +160,7 @@
 
     function triggerCelebrationConfetti() {
       const palette = ['#f7d774', '#8fb8de', '#fae190', '#5f91c2', '#f3c6a5'];
-      for (let i = 0; i < 60; i += 1) {
+      for (let i = 0; i < 65; i += 1) {
         confetti.push({
           x: width * (0.15 + Math.random() * 0.7),
           y: -15 - Math.random() * 140,
@@ -200,7 +242,7 @@
   })();
 
   /* ========================================================================
-     3. COZY LO-FI CHIME SOUND GENERATOR (WEB AUDIO API)
+     4. COZY LO-FI CHIME SOUND GENERATOR (WEB AUDIO API)
      ======================================================================== */
 
   const AmbientAudio = (function () {
@@ -308,10 +350,11 @@
   })();
 
   /* ========================================================================
-     4. SCREEN NAVIGATION
+     5. SCREEN NAVIGATION (SINGLE ACTIVE SCREEN GUARANTEE)
      ======================================================================== */
 
   const screens = {
+    lock: document.getElementById('section-lock'),
     welcome: document.getElementById('section-welcome'),
     video1: document.getElementById('section-video1'),
     video2: document.getElementById('section-video2'),
@@ -323,6 +366,9 @@
   function showScreen(targetKey, immediate) {
     const target = screens[targetKey];
     if (!target) return;
+
+    // Never allow navigating past lock screen before midnight IST
+    if (targetKey !== 'lock' && !state.isUnlocked) return;
 
     if (screenTransitionTimer) {
       window.clearTimeout(screenTransitionTimer);
@@ -366,7 +412,85 @@
   }
 
   /* ========================================================================
-     5. SMART VIDEO PLAYER CONTROLLER WITH AUTO-PATH FALLBACK
+     6. IST COUNTDOWN ENGINE & AUTOMATIC MIDNIGHT UNLOCK
+     ======================================================================== */
+
+  const cdDays = document.getElementById('cd-days');
+  const cdHours = document.getElementById('cd-hours');
+  const cdMinutes = document.getElementById('cd-minutes');
+  const cdSeconds = document.getElementById('cd-seconds');
+  const midnightVeil = document.getElementById('midnightVeil');
+
+  function padTwo(value) {
+    return String(Math.max(0, Math.floor(value))).padStart(2, '0');
+  }
+
+  function renderCountdown(remainingMs) {
+    const totalSeconds = Math.max(0, Math.floor(remainingMs / 1000));
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (cdDays) cdDays.textContent = padTwo(days);
+    if (cdHours) cdHours.textContent = padTwo(hours);
+    if (cdMinutes) cdMinutes.textContent = padTwo(minutes);
+    if (cdSeconds) cdSeconds.textContent = padTwo(seconds);
+  }
+
+  function triggerMidnightUnlock(withCelebrationTransition) {
+    if (state.isUnlocked) return;
+    state.isUnlocked = true;
+
+    if (!isPreviewMode() && Date.now() >= TARGET_TIMESTAMP_MS) {
+      persistUnlockFlag();
+    }
+
+    if (state.countdownTimer) {
+      window.clearInterval(state.countdownTimer);
+      state.countdownTimer = null;
+    }
+
+    if (!withCelebrationTransition) {
+      showScreen('welcome', true);
+      ParticleField.triggerCelebrationConfetti();
+      return;
+    }
+
+    renderCountdown(0);
+    ParticleField.triggerCelebrationConfetti();
+
+    if (midnightVeil) {
+      midnightVeil.classList.add('is-visible');
+      window.setTimeout(function () {
+        showScreen('welcome', false);
+      }, 1350);
+      window.setTimeout(function () {
+        midnightVeil.classList.remove('is-visible');
+        ParticleField.triggerCelebrationConfetti();
+      }, 2350);
+    } else {
+      showScreen('welcome', false);
+    }
+  }
+
+  function startCountdown() {
+    function tick() {
+      const remaining = TARGET_TIMESTAMP_MS - Date.now();
+      if (remaining <= 0) {
+        triggerMidnightUnlock(true);
+        return;
+      }
+      renderCountdown(remaining);
+    }
+
+    tick();
+    if (state.countdownTimer) window.clearInterval(state.countdownTimer);
+    state.countdownTimer = window.setInterval(tick, 250);
+  }
+
+  /* ========================================================================
+     7. SMART VIDEO PLAYER CONTROLLER WITH AUTO-PATH FALLBACK
      ======================================================================== */
 
   const players = {};
@@ -417,6 +541,7 @@
     }
 
     function loadCandidate(index) {
+      if (!state.isUnlocked) return;
       candidateIndex = index;
       const src = config.candidates[candidateIndex];
       if (!src) {
@@ -428,6 +553,7 @@
     }
 
     function play() {
+      if (!state.isUnlocked) return Promise.resolve();
       pauseAllVideos(config.videoId);
       setError(false);
       if (endOverlay) endOverlay.classList.add('is-hidden');
@@ -464,7 +590,7 @@
       setLoading(false);
       if (endOverlay) endOverlay.classList.add('is-hidden');
       if (startOverlay) startOverlay.classList.toggle('is-hidden', !showStartButton);
-      if (!video.getAttribute('src')) {
+      if (state.isUnlocked && !video.getAttribute('src')) {
         loadCandidate(0);
       }
     }
@@ -498,7 +624,6 @@
 
     video.addEventListener('error', function () {
       if (!video.getAttribute('src')) return;
-      // Automatically try the next candidate path (e.g. ./memories/VIDEO01.mp4)
       if (candidateIndex + 1 < config.candidates.length) {
         loadCandidate(candidateIndex + 1);
       } else {
@@ -512,9 +637,7 @@
       if (typeof config.onEnded === 'function') config.onEnded();
     });
 
-    if (bigPlayBtn) {
-      bigPlayBtn.addEventListener('click', play);
-    }
+    if (bigPlayBtn) bigPlayBtn.addEventListener('click', play);
 
     if (retryBtn) {
       retryBtn.addEventListener('click', function () {
@@ -536,10 +659,11 @@
   }
 
   /* ========================================================================
-     6. STORY FLOW & EVENT WIRING
+     8. STORY FLOW & EVENT WIRING
      ======================================================================== */
 
   function openVideo1() {
+    if (!state.isUnlocked) return;
     pauseAllVideos();
     players.video1.reset(true);
     showScreen('video1', false);
@@ -551,12 +675,14 @@
   }
 
   function openVideo2() {
+    if (!state.isUnlocked) return;
     pauseAllVideos();
     players.video2.reset(true);
     showScreen('video2', false);
   }
 
   function openFinalMessage() {
+    if (!state.isUnlocked) return;
     pauseAllVideos();
     handleVideoAudioDucking(false);
     showScreen('final', false);
@@ -654,12 +780,21 @@
     }
   }
 
+  /* ========================================================================
+     9. BOOTSTRAP
+     ======================================================================== */
+
   function boot() {
     ParticleField.init();
     initPlayers();
     initControls();
-    showScreen('welcome', true);
-    ParticleField.triggerCelebrationConfetti();
+
+    if (hasMidnightArrived()) {
+      triggerMidnightUnlock(false);
+    } else {
+      showScreen('lock', true);
+      startCountdown();
+    }
   }
 
   if (document.readyState === 'loading') {
