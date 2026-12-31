@@ -16,7 +16,7 @@
   <!-- Cozy floating pastel sparkles & confetti canvas -->
   <canvas id="ambientCanvas" aria-hidden="true"></canvas>
 
-  <!-- Subtle scrapbook dot-grid & sunlit glow backdrop -->
+  <!-- Warm cream dot-grid scrapbook paper backdrop -->
   <div class="paper-backdrop" aria-hidden="true"></div>
 
   <!-- Minimal cozy top bar -->
@@ -41,22 +41,9 @@
     </button>
   </header>
 
-  <!-- Initial gentle page loader -->
-  <div id="pageLoader" class="page-loader" aria-hidden="true">
-    <div class="loader-ring"></div>
-  </div>
-
-  <!-- Midnight celebration transition veil -->
-  <div id="midnightVeil" class="midnight-veil" aria-hidden="true">
-    <div class="midnight-veil-content">
-      <span class="veil-pill">12:00 AM IST &middot; JANUARY 1, 2027</span>
-      <span class="veil-heading">IT'S MIDNIGHT!! 🥳</span>
-    </div>
-  </div>
-
   <main id="app" class="app-stage">
-    <!-- SECTION 1: BEFORE MIDNIGHT (COZY SCRAPBOOK LOCK SCREEN) -->
-    <section id="section-lock" class="screen screen--lock is-hidden" aria-label="Midnight Countdown Lock Screen" aria-hidden="true">
+    <!-- SECTION 1: WELCOME / NEW YEAR REVEAL -->
+    <section id="section-welcome" class="screen screen--welcome is-active" aria-label="New Year Welcome for Ruchi">
       <div class="scrapbook-layout">
         <!-- Left decorative Polaroid -->
         <aside class="polaroid-deco polaroid-deco--left" aria-hidden="true">
@@ -64,7 +51,6 @@
           <div class="polaroid-art polaroid-art--yellow">
             <svg viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="60" cy="50" r="36" fill="#fff9e6"/>
-              <!-- Two cozy steaming mugs -->
               <rect x="26" y="46" width="26" height="26" rx="5" fill="#8fb8de" stroke="#2e2a25" stroke-width="2"/>
               <path d="M52 52h5a5 5 0 0 1 0 10h-5" stroke="#2e2a25" stroke-width="2" stroke-linecap="round"/>
               <rect x="64" y="46" width="26" height="26" rx="5" fill="#f7d774" stroke="#2e2a25" stroke-width="2"/>
@@ -78,49 +64,33 @@
           <p class="polaroid-caption">countless talks &amp; laughs</p>
         </aside>
 
-        <!-- Center Scrapbook Countdown Card -->
-        <div class="scrapbook-card">
+        <!-- Center Scrapbook Welcome Card -->
+        <div class="scrapbook-card scrapbook-card--celebrate">
           <span class="washi-tape washi-tape--yellow washi-tape--top-left" aria-hidden="true"></span>
           <span class="washi-tape washi-tape--blue washi-tape--top-right" aria-hidden="true"></span>
 
-          <div class="stamp-pill">New Year 2027 &middot; Bestie Edition</div>
+          <div class="stamp-pill reveal-item" style="--delay: 0.08s">New Year 2027 &middot; Bestie Edition</div>
 
-          <h1 class="display-title">Before 2026 wraps up...</h1>
-          <p class="display-subtitle">I put together a little New Year surprise just for you!</p>
+          <h1 class="display-title display-title--bestie reveal-item" style="--delay: 0.25s">
+            HEYYYY BESTIEEEEE!!! 🥳
+          </h1>
 
-          <div class="countdown-wrapper" role="timer" aria-live="off" aria-label="Countdown to January 1, 2027, 12:00 AM IST">
-            <div class="countdown-unit">
-              <span id="cd-days" class="countdown-value">00</span>
-              <span class="countdown-label">Days</span>
-            </div>
-            <span class="countdown-sep" aria-hidden="true">:</span>
-            <div class="countdown-unit">
-              <span id="cd-hours" class="countdown-value">00</span>
-              <span class="countdown-label">Hours</span>
-            </div>
-            <span class="countdown-sep" aria-hidden="true">:</span>
-            <div class="countdown-unit">
-              <span id="cd-minutes" class="countdown-value">00</span>
-              <span class="countdown-label">Minutes</span>
-            </div>
-            <span class="countdown-sep" aria-hidden="true">:</span>
-            <div class="countdown-unit">
-              <span id="cd-seconds" class="countdown-value">00</span>
-              <span class="countdown-label">Seconds</span>
-            </div>
-          </div>
+          <h2 class="celebrate-headline reveal-item" style="--delay: 0.45s">
+            HAPPY NEW YEAR 2027 ❤️
+          </h2>
 
-          <p class="timezone-note">Unlocks automatically at 12:00 AM IST &middot; January 1, 2027</p>
+          <p class="display-subtitle reveal-item" style="--delay: 0.65s">
+            Guess what? I saved a little something for you!
+          </p>
 
-          <div class="lock-status">
-            <div class="lock-badge" aria-hidden="true">
-              <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="5" y="11" width="14" height="10" rx="3"></rect>
-                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-                <circle cx="12" cy="16" r="1"></circle>
+          <div class="cta-wrap reveal-item" style="--delay: 0.85s">
+            <button id="openFirstSurpriseBtn" class="cozy-btn" type="button">
+              <span>OPEN YOUR FIRST SURPRISE</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
-            </div>
-            <p class="lock-caption">No peeking yet! Something fun is waiting for you at midnight.</p>
+            </button>
           </div>
         </div>
 
@@ -130,7 +100,6 @@
           <div class="polaroid-art polaroid-art--blue">
             <svg viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="60" cy="50" r="36" fill="#f0f7fd"/>
-              <!-- Sparkler & stars -->
               <path d="M60 22v12M60 66v12M32 50h12M76 50h12M40 30l8 8M72 62l8 8M80 30l-8 8M48 62l-8 8" stroke="#e2b446" stroke-width="2.4" stroke-linecap="round"/>
               <circle cx="60" cy="50" r="9" fill="#f7d774" stroke="#2e2a25" stroke-width="2"/>
               <path d="M26 76l4-2 2-4 2 4 4 2-4 2-2 4-2-4-4-2z" fill="#8fb8de"/>
@@ -142,39 +111,7 @@
       </div>
     </section>
 
-    <!-- SECTION 2: MIDNIGHT UNLOCK -->
-    <section id="section-unlock" class="screen screen--unlock is-hidden" aria-label="Midnight Unlock Welcome" aria-hidden="true">
-      <div class="scrapbook-card scrapbook-card--celebrate">
-        <span class="washi-tape washi-tape--yellow washi-tape--top-left" aria-hidden="true"></span>
-        <span class="washi-tape washi-tape--blue washi-tape--top-right" aria-hidden="true"></span>
-
-        <div class="stamp-pill reveal-item" style="--delay: 0.1s">January 1, 2027 &middot; 12:00 AM IST</div>
-
-        <h1 class="display-title display-title--bestie reveal-item" style="--delay: 0.35s">
-          HEYYYY BESTIEEEEE!!! 🥳
-        </h1>
-
-        <h2 class="celebrate-headline reveal-item" style="--delay: 0.65s">
-          HAPPY NEW YEAR 2027 ❤️
-        </h2>
-
-        <p class="display-subtitle reveal-item" style="--delay: 0.95s">
-          Guess what? I saved a little something for you!
-        </p>
-
-        <div class="cta-wrap reveal-item" style="--delay: 1.25s">
-          <button id="openFirstSurpriseBtn" class="cozy-btn" type="button">
-            <span>OPEN YOUR FIRST SURPRISE</span>
-            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 3: VIDEO01 (OUR SONG VIDEO) -->
+    <!-- SECTION 2: VIDEO01 (OUR SONG VIDEO) -->
     <section id="section-video1" class="screen screen--video is-hidden" aria-label="Our Song Video" aria-hidden="true">
       <div class="video-chapter-bar" id="v1-header">
         <span class="stamp-pill stamp-pill--soft">Part 1 &middot; Our Song</span>
@@ -187,13 +124,13 @@
           <video
             id="video1"
             class="cinema-video"
+            controls
             playsinline
             webkit-playsinline
             preload="metadata"
-            controlslist="nodownload"
           ></video>
 
-          <!-- Center Play Trigger (no autoplay with sound) -->
+          <!-- Clean Tap-to-Start Overlay (no autoplay with sound) -->
           <div class="video-start-overlay" id="v1-start-overlay">
             <button class="play-medallion" id="v1-big-play" type="button" aria-label="Play our song video">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -212,36 +149,10 @@
           <!-- Graceful Error State -->
           <div class="video-error-overlay is-hidden" id="v1-error" role="alert">
             <p class="error-title">Couldn't load VIDEO01.mp4</p>
-            <p class="error-desc">Make sure <code>VIDEO01.mp4</code> is placed in the root project folder and try again.</p>
+            <p class="error-desc">Make sure <code>VIDEO01.mp4</code> is in the same folder as <code>index.html</code> (or inside <code>memories/</code>) and saved in H.264 MP4 format.</p>
             <div class="error-actions">
               <button class="cozy-btn cozy-btn--sm" id="v1-retry" type="button"><span>Try Again</span></button>
-              <button class="ghost-link ghost-link--light" id="v1-skip" type="button">Skip to next part</button>
-            </div>
-          </div>
-
-          <!-- Custom Controls -->
-          <div class="cinema-controls" id="v1-controls">
-            <div class="progress-track" id="v1-progress-track" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-              <div class="progress-buffered" id="v1-buffered"></div>
-              <div class="progress-filled" id="v1-progress-fill"></div>
-            </div>
-            <div class="controls-row">
-              <div class="controls-left">
-                <button class="ctrl-btn" id="v1-play-btn" type="button" aria-label="Play or pause">
-                  <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
-                  <svg class="icon-pause is-hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"></path></svg>
-                </button>
-                <span class="time-display" id="v1-time">0:00 / 0:00</span>
-              </div>
-              <div class="controls-right">
-                <button class="ctrl-btn" id="v1-mute-btn" type="button" aria-label="Mute or unmute">
-                  <svg class="icon-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-                  <svg class="icon-muted is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
-                </button>
-                <button class="ctrl-btn" id="v1-fs-btn" type="button" aria-label="Toggle fullscreen">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
-                </button>
-              </div>
+              <button class="ghost-link ghost-link--light" id="v1-skip" type="button">Continue to memory lane</button>
             </div>
           </div>
 
@@ -255,11 +166,14 @@
           </div>
         </div>
 
-        <p class="polaroid-player-caption">first up — our song! 🎶</p>
+        <div class="polaroid-footer">
+          <p class="polaroid-player-caption">first up — our song! 🎶</p>
+          <button id="v1-next-quiet" class="ghost-link" type="button">Next: Memory Lane &rarr;</button>
+        </div>
       </div>
     </section>
 
-    <!-- SECTION 4: VIDEO02 (OUR CONVERSATION VIDEO) -->
+    <!-- SECTION 3: VIDEO02 (OUR CONVERSATION VIDEO) -->
     <section id="section-video2" class="screen screen--video screen--memory is-hidden" aria-label="Our Conversation Video" aria-hidden="true">
       <div class="video-chapter-bar" id="v2-header">
         <span class="stamp-pill stamp-pill--soft">Part 2 &middot; Memory Lane</span>
@@ -272,20 +186,20 @@
           <video
             id="video2"
             class="cinema-video"
+            controls
             playsinline
             webkit-playsinline
             preload="metadata"
-            controlslist="nodownload"
           ></video>
 
-          <!-- Center Play Trigger (fallback if browser blocks autoplay) -->
+          <!-- Clean Tap-to-Start Overlay -->
           <div class="video-start-overlay is-hidden" id="v2-start-overlay">
             <button class="play-medallion" id="v2-big-play" type="button" aria-label="Play our conversation video">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M8 5.5v13l11-6.5-11-6.5z"></path>
               </svg>
             </button>
-            <span class="start-hint">Tap to play</span>
+            <span class="start-hint">Tap to play memory lane</span>
           </div>
 
           <!-- Loading Spinner -->
@@ -297,45 +211,22 @@
           <!-- Graceful Error State -->
           <div class="video-error-overlay is-hidden" id="v2-error" role="alert">
             <p class="error-title">Couldn't load VIDEO02.mp4</p>
-            <p class="error-desc">Make sure <code>VIDEO02.mp4</code> is placed in the root project folder and try again.</p>
+            <p class="error-desc">Make sure <code>VIDEO02.mp4</code> is in the same folder as <code>index.html</code> (or inside <code>memories/</code>) and saved in H.264 MP4 format.</p>
             <div class="error-actions">
               <button class="cozy-btn cozy-btn--sm" id="v2-retry" type="button"><span>Try Again</span></button>
               <button class="ghost-link ghost-link--light" id="v2-skip" type="button">Read the final note</button>
             </div>
           </div>
-
-          <!-- Custom Controls -->
-          <div class="cinema-controls" id="v2-controls">
-            <div class="progress-track" id="v2-progress-track" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-              <div class="progress-buffered" id="v2-buffered"></div>
-              <div class="progress-filled" id="v2-progress-fill"></div>
-            </div>
-            <div class="controls-row">
-              <div class="controls-left">
-                <button class="ctrl-btn" id="v2-play-btn" type="button" aria-label="Play or pause">
-                  <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
-                  <svg class="icon-pause is-hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"></path></svg>
-                </button>
-                <span class="time-display" id="v2-time">0:00 / 0:00</span>
-              </div>
-              <div class="controls-right">
-                <button class="ctrl-btn" id="v2-mute-btn" type="button" aria-label="Mute or unmute">
-                  <svg class="icon-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-                  <svg class="icon-muted is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
-                </button>
-                <button class="ctrl-btn" id="v2-fs-btn" type="button" aria-label="Toggle fullscreen">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
 
-        <p class="polaroid-player-caption">our conversation — memory lane ✨</p>
+        <div class="polaroid-footer">
+          <p class="polaroid-player-caption">our conversation — memory lane ✨</p>
+          <button id="v2-next-quiet" class="ghost-link" type="button">Read Final Note &rarr;</button>
+        </div>
       </div>
     </section>
 
-    <!-- SECTION 5: FINAL BEST-FRIEND NOTE -->
+    <!-- SECTION 4: FINAL BEST-FRIEND NOTE -->
     <section id="section-final" class="screen screen--final is-hidden" aria-label="Final New Year Message" aria-hidden="true">
       <article class="letter-card">
         <span class="washi-tape washi-tape--yellow washi-tape--top-left" aria-hidden="true"></span>
@@ -344,24 +235,24 @@
         <div class="stamp-pill letter-line" style="--line-delay: 0.15s">A Note for My Bestie</div>
 
         <div class="letter-body">
-          <p class="letter-line" style="--line-delay: 0.7s">
+          <p class="letter-line" style="--line-delay: 0.65s">
             Another year, more memories, more laughter and hopefully countless stupid conversations.
           </p>
 
-          <p class="letter-line" style="--line-delay: 1.8s">
+          <p class="letter-line" style="--line-delay: 1.65s">
             Whatever changes, I'm genuinely grateful for all the memories we've shared.
           </p>
 
-          <p class="letter-line" style="--line-delay: 2.9s">
+          <p class="letter-line" style="--line-delay: 2.65s">
             Keep smiling, keep shining and never stop being the amazing person you are.
           </p>
 
-          <p class="letter-line letter-closing" style="--line-delay: 4.1s">
+          <p class="letter-line letter-closing" style="--line-delay: 3.75s">
             LOVE YOU BESTIEEEEE, FOREVER! ❤️🫂
           </p>
         </div>
 
-        <div class="letter-doodle letter-line" style="--line-delay: 4.9s" aria-hidden="true">
+        <div class="letter-doodle letter-line" style="--line-delay: 4.5s" aria-hidden="true">
           <span>✦</span>
           <span class="doodle-line"></span>
           <span>2027</span>
@@ -369,12 +260,12 @@
           <span>✦</span>
         </div>
 
-        <nav class="replay-nav letter-line" style="--line-delay: 5.5s" aria-label="Revisit moments">
+        <nav class="replay-nav letter-line" style="--line-delay: 5.0s" aria-label="Revisit moments">
           <button id="replayVideo1Btn" class="ghost-link" type="button">Replay Our Song</button>
           <span class="nav-dot" aria-hidden="true">&middot;</span>
           <button id="replayVideo2Btn" class="ghost-link" type="button">Replay Memory Lane</button>
           <span class="nav-dot" aria-hidden="true">&middot;</span>
-          <button id="backToUnlockBtn" class="ghost-link" type="button">Back to Midnight</button>
+          <button id="backToWelcomeBtn" class="ghost-link" type="button">Back to Start</button>
         </nav>
       </article>
     </section>

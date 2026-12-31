@@ -2,79 +2,40 @@
  * Happy New Year 2027, Ruchi! — Best-Friend Scrapbook Surprise
  * Pure HTML / CSS / JavaScript — GitHub Pages Compatible
  *
- * Target Unlock: January 1, 2027, 00:00:00 IST (Asia/Kolkata, UTC+05:30)
+ * Automatically resolves VIDEO01.mp4 & VIDEO02.mp4 whether they sit
+ * next to index.html (inside memories/ or root) or inside ./memories/
  */
 
 (function () {
   'use strict';
 
   /* ========================================================================
-     1. CONFIGURATION & IST MIDNIGHT LOCK
+     1. VIDEO SOURCE CANDIDATES (AUTO-FALLBACK FOR GITHUB PAGES & MEMORIES/)
      ======================================================================== */
 
-  // Exact target timestamp: January 1, 2027 00:00:00 IST (+05:30)
-  const TARGET_TIMESTAMP_ISO = '2026-01-01T00:00:00+05:30';
-  const TARGET_TIMESTAMP_MS = Date.parse(TARGET_TIMESTAMP_ISO);
-
-  // Exact required video filenames placed in the project root directory
-  const VIDEO_SOURCES = {
-    video1: './VIDEO01.mp4',
-    video2: './VIDEO02.mp4'
+  const VIDEO_CANDIDATES = {
+    video1: [
+      './VIDEO01.mp4',
+      './memories/VIDEO01.mp4',
+      './video01.mp4',
+      './memories/video01.mp4'
+    ],
+    video2: [
+      './VIDEO02.mp4',
+      './memories/VIDEO02.mp4',
+      './video02.mp4',
+      './memories/video02.mp4'
+    ]
   };
 
-  const UNLOCK_STORAGE_KEY = 'ruchi_bestie_newyear_2027_unlocked';
-
   const state = {
-    isUnlocked: false,
-    videosAttached: false,
-    currentScreen: null,
-    countdownTimer: null,
+    currentScreen: 'welcome',
     musicEnabled: false,
     musicDuckedForVideo: false
   };
 
   /* ========================================================================
-     2. SAFE STORAGE HELPERS
-     ======================================================================== */
-
-  function readUnlockFlag() {
-    try {
-      return window.localStorage.getItem(UNLOCK_STORAGE_KEY) === 'true';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function persistUnlockFlag() {
-    try {
-      window.localStorage.setItem(UNLOCK_STORAGE_KEY, 'true');
-    } catch (_) {
-      // Storage may be unavailable in private browsing; timestamp check still governs unlock.
-    }
-  }
-
-  function isPreviewMode() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('preview') === 'true';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function hasMidnightArrived() {
-    if (isPreviewMode()) {
-      return true;
-    }
-    if (Date.now() >= TARGET_TIMESTAMP_MS) {
-      persistUnlockFlag();
-      return true;
-    }
-    return readUnlockFlag();
-  }
-
-  /* ========================================================================
-     3. COZY PASTEL SPARKLES & CELEBRATION CONFETTI CANVAS
+     2. COZY PASTEL SPARKLES & CELEBRATION CONFETTI CANVAS
      ======================================================================== */
 
   const ParticleField = (function () {
@@ -87,10 +48,10 @@
     let rafId = null;
 
     const PASTEL_COLORS = [
-      '247, 215, 116', // pastel butter yellow
-      '143, 184, 222', // soft sky blue
-      '230, 189, 78',  // warm honey
-      '168, 203, 232'  // mist blue
+      '247, 215, 116',
+      '143, 184, 222',
+      '230, 189, 78',
+      '168, 203, 232'
     ];
 
     function createMote(randomY) {
@@ -137,7 +98,7 @@
 
     function triggerCelebrationConfetti() {
       const palette = ['#f7d774', '#8fb8de', '#fae190', '#5f91c2', '#f3c6a5'];
-      for (let i = 0; i < 65; i += 1) {
+      for (let i = 0; i < 60; i += 1) {
         confetti.push({
           x: width * (0.15 + Math.random() * 0.7),
           y: -15 - Math.random() * 140,
@@ -189,9 +150,7 @@
           c.x += c.vx;
           c.y += c.vy;
           c.rot += c.vrot;
-          if (c.y > height * 0.78) {
-            c.alpha -= 0.015;
-          }
+          if (c.y > height * 0.78) c.alpha -= 0.015;
           if (c.alpha <= 0 || c.y > height + 30) {
             confetti.splice(i, 1);
             continue;
@@ -221,8 +180,7 @@
   })();
 
   /* ========================================================================
-     4. COZY LO-FI CHIME & WARM PAD SOUND GENERATOR (WEB AUDIO API)
-     No external audio files or paid services required.
+     3. COZY LO-FI CHIME SOUND GENERATOR (WEB AUDIO API)
      ======================================================================== */
 
   const AmbientAudio = (function () {
@@ -232,7 +190,6 @@
     let isPlaying = false;
     let chordIndex = 0;
 
-    // Bright, cozy nostalgic major-7th progression (Cmaj7 -> Am7 -> Fmaj7 -> G6)
     const CHORDS = [
       [261.63, 329.63, 392.0, 493.88],
       [220.0, 261.63, 329.63, 392.0],
@@ -331,12 +288,11 @@
   })();
 
   /* ========================================================================
-     5. SCREEN NAVIGATION & TRANSITIONS
+     4. SCREEN NAVIGATION
      ======================================================================== */
 
   const screens = {
-    lock: document.getElementById('section-lock'),
-    unlock: document.getElementById('section-unlock'),
+    welcome: document.getElementById('section-welcome'),
     video1: document.getElementById('section-video1'),
     video2: document.getElementById('section-video2'),
     final: document.getElementById('section-final')
@@ -348,18 +304,12 @@
     const target = screens[targetKey];
     if (!target) return;
 
-    // Never allow navigating past lock screen before midnight IST
-    if (targetKey !== 'lock' && !state.isUnlocked) {
-      return;
-    }
-
     if (screenTransitionTimer) {
       window.clearTimeout(screenTransitionTimer);
       screenTransitionTimer = null;
     }
 
-    const previousKey = state.currentScreen;
-    const previous = previousKey ? screens[previousKey] : null;
+    const previous = state.currentScreen ? screens[state.currentScreen] : null;
     state.currentScreen = targetKey;
 
     function revealTarget() {
@@ -389,121 +339,17 @@
     if (previous && previous !== target && !immediate) {
       previous.classList.remove('is-active');
       previous.setAttribute('aria-hidden', 'true');
-      screenTransitionTimer = window.setTimeout(revealTarget, 260);
+      screenTransitionTimer = window.setTimeout(revealTarget, 240);
     } else {
       revealTarget();
     }
   }
 
   /* ========================================================================
-     6. COUNTDOWN ENGINE & AUTOMATIC MIDNIGHT UNLOCK
-     ======================================================================== */
-
-  const cdDays = document.getElementById('cd-days');
-  const cdHours = document.getElementById('cd-hours');
-  const cdMinutes = document.getElementById('cd-minutes');
-  const cdSeconds = document.getElementById('cd-seconds');
-  const midnightVeil = document.getElementById('midnightVeil');
-
-  function padTwo(value) {
-    return String(Math.max(0, Math.floor(value))).padStart(2, '0');
-  }
-
-  function renderCountdown(remainingMs) {
-    const totalSeconds = Math.max(0, Math.floor(remainingMs / 1000));
-    const days = Math.floor(totalSeconds / 86400);
-    const hours = Math.floor((totalSeconds % 86400) / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    if (cdDays) cdDays.textContent = padTwo(days);
-    if (cdHours) cdHours.textContent = padTwo(hours);
-    if (cdMinutes) cdMinutes.textContent = padTwo(minutes);
-    if (cdSeconds) cdSeconds.textContent = padTwo(seconds);
-  }
-
-  function attachVideoSources() {
-    if (state.videosAttached || !state.isUnlocked) return;
-    const v1 = document.getElementById('video1');
-    const v2 = document.getElementById('video2');
-
-    if (v1 && !v1.getAttribute('src')) {
-      v1.setAttribute('src', VIDEO_SOURCES.video1);
-      v1.load();
-    }
-    if (v2 && !v2.getAttribute('src')) {
-      v2.setAttribute('src', VIDEO_SOURCES.video2);
-      v2.load();
-    }
-    state.videosAttached = true;
-  }
-
-  function triggerMidnightUnlock(withCelebrationTransition) {
-    if (state.isUnlocked) return;
-    state.isUnlocked = true;
-    if (!isPreviewMode() && Date.now() >= TARGET_TIMESTAMP_MS) {
-      persistUnlockFlag();
-    }
-
-    if (state.countdownTimer) {
-      window.clearInterval(state.countdownTimer);
-      state.countdownTimer = null;
-    }
-
-    attachVideoSources();
-
-    if (!withCelebrationTransition) {
-      showScreen('unlock', true);
-      ParticleField.triggerCelebrationConfetti();
-      return;
-    }
-
-    renderCountdown(0);
-    ParticleField.triggerCelebrationConfetti();
-
-    if (midnightVeil) {
-      midnightVeil.classList.add('is-visible');
-      window.setTimeout(function () {
-        showScreen('unlock', false);
-      }, 1350);
-      window.setTimeout(function () {
-        midnightVeil.classList.remove('is-visible');
-        ParticleField.triggerCelebrationConfetti();
-      }, 2350);
-    } else {
-      showScreen('unlock', false);
-    }
-  }
-
-  function startCountdown() {
-    function tick() {
-      const remaining = TARGET_TIMESTAMP_MS - Date.now();
-      if (remaining <= 0) {
-        triggerMidnightUnlock(true);
-        return;
-      }
-      renderCountdown(remaining);
-    }
-
-    tick();
-    if (state.countdownTimer) window.clearInterval(state.countdownTimer);
-    state.countdownTimer = window.setInterval(tick, 250);
-  }
-
-  /* ========================================================================
-     7. VIDEO PLAYER CONTROLLER
-     Prevents simultaneous playback, manages loading/error states,
-     and supports Chrome, Safari, and mobile browsers.
+     5. SMART VIDEO PLAYER CONTROLLER WITH AUTO-PATH FALLBACK
      ======================================================================== */
 
   const players = {};
-
-  function formatTime(seconds) {
-    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return mins + ':' + String(secs).padStart(2, '0');
-  }
 
   function pauseAllVideos(exceptId) {
     Object.keys(players).forEach(function (id) {
@@ -527,8 +373,6 @@
 
   function createVideoPlayer(config) {
     const video = document.getElementById(config.videoId);
-    const stage = document.getElementById(config.stageId);
-    const header = document.getElementById(config.headerId);
     const startOverlay = document.getElementById(config.startOverlayId);
     const bigPlayBtn = document.getElementById(config.bigPlayId);
     const loadingOverlay = document.getElementById(config.loadingId);
@@ -537,44 +381,8 @@
     const skipBtn = document.getElementById(config.skipId);
     const endOverlay = config.endOverlayId ? document.getElementById(config.endOverlayId) : null;
 
-    const playBtn = document.getElementById(config.playBtnId);
-    const muteBtn = document.getElementById(config.muteBtnId);
-    const fsBtn = document.getElementById(config.fsBtnId);
-    const timeEl = document.getElementById(config.timeId);
-    const track = document.getElementById(config.trackId);
-    const fill = document.getElementById(config.fillId);
-    const buffered = document.getElementById(config.bufferedId);
-
-    const iconPlay = playBtn ? playBtn.querySelector('.icon-play') : null;
-    const iconPause = playBtn ? playBtn.querySelector('.icon-pause') : null;
-    const iconVol = muteBtn ? muteBtn.querySelector('.icon-vol') : null;
-    const iconMuted = muteBtn ? muteBtn.querySelector('.icon-muted') : null;
-
-    let hideControlsTimer = null;
-
-    function updatePlayIcons() {
-      const playing = !video.paused && !video.ended;
-      if (iconPlay) iconPlay.classList.toggle('is-hidden', playing);
-      if (iconPause) iconPause.classList.toggle('is-hidden', !playing);
-      if (header) header.classList.toggle('is-dimmed', playing);
-    }
-
-    function updateMuteIcons() {
-      const muted = video.muted || video.volume === 0;
-      if (iconVol) iconVol.classList.toggle('is-hidden', muted);
-      if (iconMuted) iconMuted.classList.toggle('is-hidden', !muted);
-    }
-
-    function showControlsTemporarily() {
-      if (!stage) return;
-      stage.classList.remove('controls-hidden');
-      if (hideControlsTimer) window.clearTimeout(hideControlsTimer);
-      if (!video.paused && !video.ended) {
-        hideControlsTimer = window.setTimeout(function () {
-          stage.classList.add('controls-hidden');
-        }, 2800);
-      }
-    }
+    let candidateIndex = 0;
+    let shouldPlayWhenReady = false;
 
     function setLoading(isLoading) {
       if (loadingOverlay) loadingOverlay.classList.toggle('is-hidden', !isLoading);
@@ -588,18 +396,33 @@
       }
     }
 
+    function loadCandidate(index) {
+      candidateIndex = index;
+      const src = config.candidates[candidateIndex];
+      if (!src) {
+        setError(true);
+        return;
+      }
+      video.setAttribute('src', src);
+      video.load();
+    }
+
     function play() {
-      if (!state.isUnlocked) return Promise.resolve();
-      attachVideoSources();
       pauseAllVideos(config.videoId);
       setError(false);
       if (endOverlay) endOverlay.classList.add('is-hidden');
       if (startOverlay) startOverlay.classList.add('is-hidden');
 
+      shouldPlayWhenReady = true;
+      if (!video.getAttribute('src')) {
+        setLoading(true);
+        loadCandidate(0);
+      }
+
       const playPromise = video.play();
       if (playPromise && typeof playPromise.then === 'function') {
         return playPromise.catch(function () {
-          if (!video.error && startOverlay) {
+          if (!video.error && startOverlay && video.readyState >= 2) {
             startOverlay.classList.remove('is-hidden');
           }
         });
@@ -608,6 +431,7 @@
     }
 
     function pause() {
+      shouldPlayWhenReady = false;
       if (video && !video.paused) video.pause();
     }
 
@@ -620,53 +444,10 @@
       setLoading(false);
       if (endOverlay) endOverlay.classList.add('is-hidden');
       if (startOverlay) startOverlay.classList.toggle('is-hidden', !showStartButton);
-      if (fill) fill.style.width = '0%';
-      if (timeEl) timeEl.textContent = '0:00 / ' + formatTime(video.duration || 0);
-      updatePlayIcons();
-      if (stage) stage.classList.remove('controls-hidden');
-    }
-
-    function togglePlay() {
-      if (video.paused || video.ended) {
-        play();
-      } else {
-        pause();
+      if (!video.getAttribute('src')) {
+        loadCandidate(0);
       }
     }
-
-    function toggleFullscreen() {
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(function () {});
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-        return;
-      }
-
-      if (stage && stage.requestFullscreen) {
-        stage.requestFullscreen().catch(function () {
-          if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-        });
-      } else if (stage && stage.webkitRequestFullscreen) {
-        stage.webkitRequestFullscreen();
-      } else if (video.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
-      }
-    }
-
-    function seekFromEvent(event) {
-      if (!track || !Number.isFinite(video.duration) || video.duration <= 0) return;
-      const rect = track.getBoundingClientRect();
-      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      video.currentTime = ratio * video.duration;
-      showControlsTemporarily();
-    }
-
-    video.addEventListener('loadstart', function () {
-      if (video.getAttribute('src') && !video.paused) setLoading(true);
-    });
 
     video.addEventListener('waiting', function () {
       if (!video.paused) setLoading(true);
@@ -675,103 +456,52 @@
     video.addEventListener('canplay', function () {
       setLoading(false);
       setError(false);
-      if (timeEl) {
-        timeEl.textContent = formatTime(video.currentTime) + ' / ' + formatTime(video.duration);
+      if (shouldPlayWhenReady && video.paused && !video.ended) {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {
+            if (startOverlay) startOverlay.classList.remove('is-hidden');
+          });
+        }
       }
     });
 
     video.addEventListener('playing', function () {
       pauseAllVideos(config.videoId);
+      shouldPlayWhenReady = false;
       setLoading(false);
       setError(false);
       if (startOverlay) startOverlay.classList.add('is-hidden');
       if (endOverlay) endOverlay.classList.add('is-hidden');
-      updatePlayIcons();
       handleVideoAudioDucking(true);
-      showControlsTemporarily();
     });
-
-    video.addEventListener('pause', function () {
-      updatePlayIcons();
-      if (stage) stage.classList.remove('controls-hidden');
-      if (hideControlsTimer) window.clearTimeout(hideControlsTimer);
-    });
-
-    video.addEventListener('timeupdate', function () {
-      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-      const pct = (video.currentTime / video.duration) * 100;
-      if (fill) fill.style.width = pct + '%';
-      if (track) track.setAttribute('aria-valuenow', String(Math.round(pct)));
-      if (timeEl) {
-        timeEl.textContent = formatTime(video.currentTime) + ' / ' + formatTime(video.duration);
-      }
-    });
-
-    video.addEventListener('progress', function () {
-      if (!buffered || !Number.isFinite(video.duration) || video.duration <= 0) return;
-      if (video.buffered.length > 0) {
-        const end = video.buffered.end(video.buffered.length - 1);
-        buffered.style.width = Math.min(100, (end / video.duration) * 100) + '%';
-      }
-    });
-
-    video.addEventListener('volumechange', updateMuteIcons);
 
     video.addEventListener('error', function () {
       if (!video.getAttribute('src')) return;
-      setError(true);
-      updatePlayIcons();
+      // Automatically try the next candidate path (e.g. ./memories/VIDEO01.mp4)
+      if (candidateIndex + 1 < config.candidates.length) {
+        loadCandidate(candidateIndex + 1);
+      } else {
+        shouldPlayWhenReady = false;
+        setError(true);
+      }
     });
 
     video.addEventListener('ended', function () {
-      updatePlayIcons();
-      if (stage) stage.classList.remove('controls-hidden');
+      shouldPlayWhenReady = false;
       if (typeof config.onEnded === 'function') config.onEnded();
     });
 
-    if (bigPlayBtn) bigPlayBtn.addEventListener('click', play);
-    if (playBtn) playBtn.addEventListener('click', togglePlay);
-
-    video.addEventListener('click', function () {
-      if (startOverlay && !startOverlay.classList.contains('is-hidden')) return;
-      togglePlay();
-      showControlsTemporarily();
-    });
-
-    if (muteBtn) {
-      muteBtn.addEventListener('click', function () {
-        video.muted = !video.muted;
-        updateMuteIcons();
-        showControlsTemporarily();
-      });
-    }
-
-    if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
-
-    if (track) {
-      track.addEventListener('click', seekFromEvent);
-      track.addEventListener('keydown', function (e) {
-        if (!Number.isFinite(video.duration)) return;
-        if (e.key === 'ArrowRight') {
-          video.currentTime = Math.min(video.duration, video.currentTime + 5);
-        } else if (e.key === 'ArrowLeft') {
-          video.currentTime = Math.max(0, video.currentTime - 5);
-        }
-      });
-    }
-
-    if (stage) {
-      stage.addEventListener('mousemove', showControlsTemporarily, { passive: true });
-      stage.addEventListener('touchstart', showControlsTemporarily, { passive: true });
+    if (bigPlayBtn) {
+      bigPlayBtn.addEventListener('click', play);
     }
 
     if (retryBtn) {
       retryBtn.addEventListener('click', function () {
         setError(false);
         setLoading(true);
-        video.setAttribute('src', config.src);
-        video.load();
-        play();
+        shouldPlayWhenReady = true;
+        loadCandidate(0);
       });
     }
 
@@ -786,14 +516,11 @@
   }
 
   /* ========================================================================
-     8. STORY FLOW & EVENT WIRING
+     6. STORY FLOW & EVENT WIRING
      ======================================================================== */
 
   function openVideo1() {
-    if (!state.isUnlocked) return;
     pauseAllVideos();
-    attachVideoSources();
-    // No autoplay with sound for VIDEO01
     players.video1.reset(true);
     showScreen('video1', false);
   }
@@ -804,19 +531,12 @@
   }
 
   function openVideo2() {
-    if (!state.isUnlocked) return;
     pauseAllVideos();
-    attachVideoSources();
-    players.video2.reset(false);
+    players.video2.reset(true);
     showScreen('video2', false);
-
-    window.setTimeout(function () {
-      players.video2.play();
-    }, 300);
   }
 
   function openFinalMessage() {
-    if (!state.isUnlocked) return;
     pauseAllVideos();
     handleVideoAudioDucking(false);
     showScreen('final', false);
@@ -826,9 +546,7 @@
   function initPlayers() {
     players.video1 = createVideoPlayer({
       videoId: 'video1',
-      src: VIDEO_SOURCES.video1,
-      stageId: 'v1-stage',
-      headerId: 'v1-header',
+      candidates: VIDEO_CANDIDATES.video1,
       startOverlayId: 'v1-start-overlay',
       bigPlayId: 'v1-big-play',
       loadingId: 'v1-loading',
@@ -836,22 +554,13 @@
       retryId: 'v1-retry',
       skipId: 'v1-skip',
       endOverlayId: 'v1-end-overlay',
-      playBtnId: 'v1-play-btn',
-      muteBtnId: 'v1-mute-btn',
-      fsBtnId: 'v1-fs-btn',
-      timeId: 'v1-time',
-      trackId: 'v1-progress-track',
-      fillId: 'v1-progress-fill',
-      bufferedId: 'v1-buffered',
       onEnded: showVideo1Ending,
       onSkip: showVideo1Ending
     });
 
     players.video2 = createVideoPlayer({
       videoId: 'video2',
-      src: VIDEO_SOURCES.video2,
-      stageId: 'v2-stage',
-      headerId: 'v2-header',
+      candidates: VIDEO_CANDIDATES.video2,
       startOverlayId: 'v2-start-overlay',
       bigPlayId: 'v2-big-play',
       loadingId: 'v2-loading',
@@ -859,15 +568,8 @@
       retryId: 'v2-retry',
       skipId: 'v2-skip',
       endOverlayId: null,
-      playBtnId: 'v2-play-btn',
-      muteBtnId: 'v2-mute-btn',
-      fsBtnId: 'v2-fs-btn',
-      timeId: 'v2-time',
-      trackId: 'v2-progress-track',
-      fillId: 'v2-progress-fill',
-      bufferedId: 'v2-buffered',
       onEnded: function () {
-        window.setTimeout(openFinalMessage, 800);
+        window.setTimeout(openFinalMessage, 750);
       },
       onSkip: openFinalMessage
     });
@@ -901,6 +603,12 @@
     const openSecondBtn = document.getElementById('openSecondSurpriseBtn');
     if (openSecondBtn) openSecondBtn.addEventListener('click', openVideo2);
 
+    const v1NextQuiet = document.getElementById('v1-next-quiet');
+    if (v1NextQuiet) v1NextQuiet.addEventListener('click', openVideo2);
+
+    const v2NextQuiet = document.getElementById('v2-next-quiet');
+    if (v2NextQuiet) v2NextQuiet.addEventListener('click', openFinalMessage);
+
     const v1ReplayBtn = document.getElementById('v1-replay');
     if (v1ReplayBtn) {
       v1ReplayBtn.addEventListener('click', function () {
@@ -915,38 +623,23 @@
     const replayVideo2Btn = document.getElementById('replayVideo2Btn');
     if (replayVideo2Btn) replayVideo2Btn.addEventListener('click', openVideo2);
 
-    const backToUnlockBtn = document.getElementById('backToUnlockBtn');
-    if (backToUnlockBtn) {
-      backToUnlockBtn.addEventListener('click', function () {
+    const backToWelcomeBtn = document.getElementById('backToWelcomeBtn');
+    if (backToWelcomeBtn) {
+      backToWelcomeBtn.addEventListener('click', function () {
         pauseAllVideos();
         handleVideoAudioDucking(false);
-        showScreen('unlock', false);
+        showScreen('welcome', false);
+        ParticleField.triggerCelebrationConfetti();
       });
     }
   }
-
-  /* ========================================================================
-     9. BOOTSTRAP
-     ======================================================================== */
 
   function boot() {
     ParticleField.init();
     initPlayers();
     initControls();
-
-    if (hasMidnightArrived()) {
-      triggerMidnightUnlock(false);
-    } else {
-      showScreen('lock', true);
-      startCountdown();
-    }
-
-    const pageLoader = document.getElementById('pageLoader');
-    if (pageLoader) {
-      window.requestAnimationFrame(function () {
-        pageLoader.classList.add('is-done');
-      });
-    }
+    showScreen('welcome', true);
+    ParticleField.triggerCelebrationConfetti();
   }
 
   if (document.readyState === 'loading') {
