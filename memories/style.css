@@ -536,7 +536,8 @@ body {
 
 .polaroid-player-shell {
   position: relative;
-  width: min(92vw, 430px);
+  width: fit-content;
+  max-width: 94vw;
   background: #ffffff;
   padding: 12px 12px 18px;
   border-radius: 14px;
@@ -570,10 +571,11 @@ body {
 
 .video-stage {
   position: relative;
-  width: 100%;
+  height: min(76vh, calc(88vw * 1980 / 1080));
+  height: min(76dvh, calc(88vw * 1980 / 1080));
+  width: calc(min(76vh, calc(88vw * 1980 / 1080)) * 1080 / 1980);
+  width: calc(min(76dvh, calc(88vw * 1980 / 1080)) * 1080 / 1980);
   aspect-ratio: 1080 / 1980;
-  max-height: 76vh;
-  max-height: 76dvh;
   background: #111014;
   border-radius: 8px;
   overflow: hidden;
@@ -846,12 +848,14 @@ body {
   }
 
   .polaroid-player-shell {
-    width: min(94vw, 400px);
+    width: fit-content;
+    max-width: 96vw;
     padding: 10px 10px 14px;
   }
 
   .video-stage {
-    max-height: 78dvh;
+    height: min(78dvh, calc(90vw * 1980 / 1080));
+    width: calc(min(78dvh, calc(90vw * 1980 / 1080)) * 1080 / 1980);
   }
 
   .polaroid-footer {
